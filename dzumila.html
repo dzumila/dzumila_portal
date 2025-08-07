@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dzumila Secondary School Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f9f9f9; color:#004080; }
+    header { background:#003366; color:#fff; padding:15px 20px; }
+    header h1 { margin:0; }
+    header p { font-style: italic; margin-top: 5px; }
+    nav { background:#0066cc; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+    nav a, nav button {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1em;
+      background:none;
+      border:none;
+      cursor:pointer;
+      padding:5px 10px;
+      border-radius:4px;
+      transition: background-color 0.3s ease;
+    }
+    nav a:hover, nav button:hover { background: #004080; }
+    nav button { font-family: Arial, sans-serif; }
+    .hidden { display: none !important; }
+    main { padding: 20px; }
+    .dashboard { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 8px #ccc; max-width: 900px; margin: 20px auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #cce0ff; }
+    input[type="number"], input[type="text"], input[type="password"], select {
+      padding: 5px;
+      font-size: 1em;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button.action-btn { background:#0073e6; color:#fff; border:none; padding:8px 16px; margin-top:10px; }
+    button.action-btn:hover { background:#0059b3; }
+    img#schoolImage { max-width: 100%; height: auto; border-radius: 8px; margin-top: 15px; }
+    label { display: block; margin: 8px 0 4px; font-weight: bold; }
+    .form-row { margin-bottom: 10px; }
+    .section-title { margin-top: 25px; border-top: 2px solid #0073e6; padding-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dzumila Secondary School</h1>
+    <p>Motto: Aim High and Be Assertive</p>
+  </header>
+
+  <nav id="mainNav">
+    <a id="navHome" href="#" onclick="showSection('home')">Home</a>
+    <a id="navAcademics" href="#" onclick="showSection('academics')">Academics</a>
+    <a id="navHistory" href="#" onclick="showSection('history')">History</a>
+    <a id="navContacts" href="#" onclick="showSection('contacts')">Contacts</a>
+
+    <a id="navLogin" href="#" onclick="showSection('login')">Login</a>
+
+    <a id="navAdminDash" href="#" class="hidden" onclick="showSection('adminDashboard')">Admin Dashboard</a>
+    <a id="navTeacherDash" href="#" class="hidden" onclick="showSection('teacherDashboard')">Teacher Dashboard</a>
+    <a id="navTeacherProfile" href="#" class="hidden" onclick="showSection('teacherProfile')">Teacher Profile</a>
+    <a id="navStudentDash" href="#" class="hidden" onclick="showSection('studentDashboard')">Student Dashboard</a>
+    <a id="navAccountsDash" href="#" class="hidden" onclick="showSection('accountsDashboard')">Accounts Dashboard</a>
+
+    <button id="logoutBtn" class="hidden" onclick="logout()">Logout</button>
+  </nav>
+
+  <main>
+    <section id="home">
+      <h2>Welcome to Dzumila Secondary School</h2>
+      <p>Dzumila Secondary School is dedicated to providing quality education and nurturing the talents of every student. Our mission is to develop responsible, knowledgeable, and confident learners who will contribute positively to society.</p>
+      <p>We offer a broad curriculum covering sciences, humanities, arts, and vocational subjects to prepare our students for a wide range of future opportunities.</p>
+      <p>Join us in our journey towards excellence and leadership in education.</p>
+      <img src="school_building.jpg" alt="Dzumila Secondary School Building" id="schoolImage" />
+    </section>
+
+    <section id="academics" class="hidden">
+      <h2>Academics</h2>
+      <p>We offer subjects in sciences, humanities, and Languages across Forms 1 to 4.</p>
+      <ul>
+        <li>Form 1 & 2: English, Mathematics, Science, History, Geography</li>
+        <li>Form 3 & 4: Add Biology, Chemistry, Physics, Computer Studies, Agriculture</li>
+      </ul>
+    </section>
+
+    <section id="history" class="hidden">
+      <h2>Our History</h2>
+      <p>Dzumila Secondary School was established in 1995 to serve the educational needs of the community. Over the years, we have grown in size and excellence, consistently producing top-performing students.</p>
+    </section>
+
+    <section id="contacts" class="hidden">
+      <h2>Contact Us</h2>
+      <p>Address: P.O. Box 170, Nchalo, Chikwawa</p>
+      <p>Phone: +265 1 234 567</p>
+      <p>Email: info@dzumilasecondary.mw</p>
+    </section>
+
+    <section id="login" class="hidden">
+      <h3>Login</h3>
+      <label for="loginUser">Username:</label>
+      <input id="loginUser" autocomplete="off" />
+      <label for="loginPass">Password:</label>
+      <input id="loginPass" type="password" autocomplete="off" />
+      <label for="loginRole">Role:</label>
+      <select id="loginRole">
+        <option value="admin">Admin</option>
+        <option value="teacher">Teacher</option>
+        <option value="student">Student</option>
+        <option value="accounts">Accounts</option>
+      </select>
+      <button class="action-btn" onclick="handleLogin()">Login</button>
+      <p><small>Forgot password? Contact Admin.</small></p>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminDashboard" class="dashboard hidden">
+      <h3>Admin Dashboard</h3>
+      <label for="adminClassSelect">Select Class:</label>
+      <select id="adminClassSelect" onchange="clearAdminContent()">
+        <option value="" disabled selected>Select Class</option>
+      </select>
+      <div style="margin-top:10px;">
+        <button class="action-btn" onclick="adminShowGrades()">View Class Grades</button>
+        <button class="action-btn" onclick="adminShowAttendance()">View Class Attendance</button>
+        <button class="action-btn" onclick="adminShowFees()">View Class Fees Status</button>
+        <button class="action-btn" onclick="generateClassReports()">Print School Reports PDF</button>
+      </div>
+
+      <hr style="margin: 20px 0;" />
+
+      <h4>Reset User Password</h4>
+      <div class="form-row">
+        <label for="resetRole">Select User Role:</label>
+        <select id="resetRole" onchange="populateUsernames()">
+          <option value="" disabled selected>Select Role</option>
+          <option value="admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="student">Student</option>
+          <option value="accounts">Accounts</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="resetUsername">Select Username:</label>
+        <select id="resetUsername" disabled></select>
+      </div>
+      <div class="form-row">
+        <label for="newPassword">New Password:</label>
+        <input type="password" id="newPassword" />
+      </div>
+      <button class="action-btn" onclick="resetUserPassword()">Reset Password</button>
+
+      <div id="adminContent" style="margin-top: 20px;"></div>
+
+      <div class="section-title">
+        <h4>Change Your Password</h4>
+        <label for="adminOldPass">Old Password:</label>
+        <input type="password" id="adminOldPass" />
+        <label for="adminNewPass">New Password:</label>
+        <input type="password" id="adminNewPass" />
+        <label for="adminNewPassConfirm">Confirm New Password:</label>
+        <input type="password" id="adminNewPassConfirm" />
+        <button class="action-btn" onclick="changePassword('admin')">Change Password</button>
+      </div>
+    </section>
+
+    <!-- Teacher Dashboard -->
+    <section id="teacherDashboard" class="dashboard hidden">
+      <h3>Teacher Dashboard</h3>
+      <p id="teacherInfo"></p>
+
+      <label for="classSelect">Select Class:</label>
+      <select id="classSelect" onchange="onClassChange()"></select>
+
+      <label for="subjectSelect">Select Subject:</label>
+      <select id="subjectSelect" onchange="loadStudentsForGrades()"></select>
+
+      <h4>Enter Grades</h4>
+      <table>
+        <thead><tr><th>Student</th><th>Subject</th><th>Grade</th></tr></thead>
+        <tbody id="gradeTable"></tbody>
+      </table>
+
+      <h4>Mark Attendance (days present out of 20)</h4>
+      <table>
+        <thead><tr><th>Student</th><th>Attendance</th></tr></thead>
+        <tbody id="attendanceTable"></tbody>
+      </table>
+
+      <button class="action-btn" onclick="saveTeacherData()">Save Grades & Attendance</button>
+
+      <div class="section-title">
+        <h4>Change Your Password</h4>
+        <label for="teacherOldPass">Old Password:</label>
+        <input type="password" id="teacherOldPass" />
+        <label for="teacherNewPass">New Password:</label>
+        <input type="password" id="teacherNewPass" />
+        <label for="teacherNewPassConfirm">Confirm New Password:</label>
+        <input type="password" id="teacherNewPassConfirm" />
+        <button class="action-btn" onclick="changePassword('teacher')">Change Password</button>
+      </div>
+    </section>
+
+    <!-- Teacher Profile -->
+    <section id="teacherProfile" class="dashboard hidden">
+      <h3>Teacher Profile</h3>
+      <p id="profileName"></p>
+      <p><strong>Classes Taught:</strong></p>
+      <ul id="profileClasses"></ul>
+      <p><strong>Subjects Taught:</strong></p>
+      <ul id="profileSubjects"></ul>
+    </section>
+
+    <!-- Student Dashboard -->
+    <section id="studentDashboard" class="dashboard hidden">
+      <h3>Student Dashboard</h3>
+      <p id="studentInfo"></p>
+      <h4>Your Grades</h4>
+      <div id="studentGrades"></div>
+      <h4>Your Attendance</h4>
+      <div id="studentAttendance"></div>
+      <h4>Your Fees Status</h4>
+      <div id="studentFees"></div>
+
+      <div class="section-title">
+        <h4>Change Your Password</h4>
+        <label for="studentOldPass">Old Password:</label>
+        <input type="password" id="studentOldPass" />
+        <label for="studentNewPass">New Password:</label>
+        <input type="password" id="studentNewPass" />
+        <label for="studentNewPassConfirm">Confirm New Password:</label>
+        <input type="password" id="studentNewPassConfirm" />
+        <button class="action-btn" onclick="changePassword('student')">Change Password</button>
+      </div>
+    </section>
+
+    <!-- Accounts Dashboard -->
+    <section id="accountsDashboard" class="dashboard hidden">
+      <h3>Accounts Dashboard</h3>
+      <label for="setFullFees">Set Full Fees Amount (MK):</label>
+      <input type="number" id="setFullFees" value="50000" />
+      <button class="action-btn" onclick="setFees()">Update Fees Amount</button>
+
+      <h4>Student Fees Records</h4>
+      <table>
+        <thead><tr><th>Student</th><th>Class</th><th>Amount Paid (MK)</th><th>Balance (MK)</th></tr></thead>
+        <tbody id="feesTable"></tbody>
+      </table>
+      <button class="action-btn" onclick="saveFees()">Save Fees Data</button>
+
+      <div class="section-title">
+        <h4>Change Your Password</h4>
+        <label for="accountsOldPass">Old Password:</label>
+        <input type="password" id="accountsOldPass" />
+        <label for="accountsNewPass">New Password:</label>
+        <input type="password" id="accountsNewPass" />
+        <label for="accountsNewPassConfirm">Confirm New Password:</label>
+        <input type="password" id="accountsNewPassConfirm" />
+        <button class="action-btn" onclick="changePassword('accounts')">Change Password</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const { jsPDF } = window.jspdf;
+
+    // --- Data Structures with IDs for students ---
+    const teachers = {
+      banda: {
+        name: "Mr. Banda",
+        password: "banda123",
+        teaching: {
+          "Form 1": ["English", "History"],
+          "Form 2": ["Geography"]
+        }
+      },
+      chirwa: {
+        name: "Mrs. Chirwa",
+        password: "chirwa123",
+        teaching: {
+          "Form 3": ["Mathematics"],
+          "Form 4": ["Biology", "Chemistry"]
+        }
+      }
+    };
+
+    // Students keyed by unique ID
+    const students = {
+      s001: { id: "s001", name: "Grace Phiri", password: "grace123", class: "Form 1", grades: {}, attendance: 0 },
+      s002: { id: "s002", name: "John Mwale", password: "john123", class: "Form 3", grades: {}, attendance: 0 }
+    };
+
+    let feeRecords = [
+      { id: "s001", name: "Grace Phiri", class: "Form 1", paid: 30000 },
+      { id: "s002", name: "John Mwale", class: "Form 3", paid: 50000 }
+    ];
+
+    let fullFees = 50000;
+    let currentUser = null;
+    let currentRole = null;
+    const classList = ["Form 1", "Form 2", "Form 3", "Form 4"];
+
+    // --- UI Management ---
+    function showSection(id) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      if(id === "login") {
+        currentUser = null;
+        currentRole = null;
+        updateNavLinks();
+      }
+      if(id === "teacherProfile" && currentRole === "teacher") {
+        loadTeacherProfile(currentUser);
+      }
+    }
+
+    function updateNavLinks() {
+      const navLogin = document.getElementById("navLogin");
+      const adminLink = document.getElementById("navAdminDash");
+      const teacherLink = document.getElementById("navTeacherDash");
+      const teacherProfileLink = document.getElementById("navTeacherProfile");
+      const studentLink = document.getElementById("navStudentDash");
+      const accountsLink = document.getElementById("navAccountsDash");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if(currentUser) {
+        navLogin.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        adminLink.classList.toggle("hidden", currentRole !== "admin");
+        teacherLink.classList.toggle("hidden", currentRole !== "teacher");
+        teacherProfileLink.classList.toggle("hidden", currentRole !== "teacher");
+        studentLink.classList.toggle("hidden", currentRole !== "student");
+        accountsLink.classList.toggle("hidden", currentRole !== "accounts");
+      } else {
+        navLogin.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        adminLink.classList.add("hidden");
+        teacherLink.classList.add("hidden");
+        teacherProfileLink.classList.add("hidden");
+        studentLink.classList.add("hidden");
+        accountsLink.classList.add("hidden");
+      }
+    }
+
+    // --- Login Handling ---
+    function handleLogin() {
+      const userInput = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value.trim();
+      const role = document.getElementById("loginRole").value;
+
+      if(role === "admin" && userInput === "admin" && pass === "admin123") {
+        currentUser = "admin";
+        currentRole = "admin";
+        updateNavLinks();
+        setupAdminClassSelect();
+        clearAdminContent();
+        showSection("adminDashboard");
+      } else if(role === "teacher" && teachers[userInput] && teachers[userInput].password === pass) {
+        currentUser = userInput;
+        currentRole = "teacher";
+        updateNavLinks();
+        showSection("teacherDashboard");
+        loadTeacherDashboard(userInput);
+      } else if(role === "student") {
+        // Find student by id or name case-insensitive:
+        let foundId = null;
+        for(const [id, student] of Object.entries(students)) {
+          if((id.toLowerCase() === userInput) || (student.name.toLowerCase() === userInput)) {
+            foundId = id;
+            break;
+          }
+        }
+        if(foundId && students[foundId].password === pass) {
+          currentUser = foundId;
+          currentRole = "student";
+          updateNavLinks();
+          showSection("studentDashboard");
+          loadStudentDashboard(foundId);
+        } else {
+          alert("Student login failed: check ID/name and password.");
+        }
+      } else if(role === "accounts" && userInput === "accounts" && pass === "accounts123") {
+        currentUser = "accounts";
+        currentRole = "accounts";
+        updateNavLinks();
+        loadFeesData();
+        showSection("accountsDashboard");
+      } else {
+        alert("Login failed. Check credentials and role.");
+      }
+      // Clear login form
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+    }
+
+    function logout() {
+      currentUser = null;
+      currentRole = null;
+      updateNavLinks();
+      showSection("home");
+    }
+
+    // --- Admin Dashboard Helpers ---
+    function setupAdminClassSelect() {
+      const select = document.getElementById("adminClassSelect");
+      select.innerHTML = '<option value="" disabled selected>Select Class</option>';
+      classList.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+      document.getElementById("resetRole").value = "";
+      document.getElementById("resetUsername").innerHTML = "";
+      document.getElementById("resetUsername").disabled = true;
+    }
+
+    function clearAdminContent() {
+      document.getElementById("adminContent").innerHTML = "";
+    }
+
+    function adminShowGrades() {
+      const cls = document.getElementById("adminClassSelect").value;
+      if(!cls) { alert("Select a class first."); return; }
+      const filteredStudents = Object.values(students).filter(s => s.class === cls);
+      if(filteredStudents.length === 0) {
+        alert("No students found in this class.");
+        return;
+      }
+      let html = `<h4>Grades for ${cls}</h4><table><thead><tr><th>Student ID</th><th>Name</th><th>Grades</th></tr></thead><tbody>`;
+      filteredStudents.forEach(s => {
+        const gradesText = Object.entries(s.grades).map(([sub, grade]) => `${sub}: ${grade}`).join(", ") || "No grades";
+        html += `<tr><td>${s.id}</td><td>${s.name}</td><td>${gradesText}</td></tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("adminContent").innerHTML = html;
+    }
+
+    function adminShowAttendance() {
+      const cls = document.getElementById("adminClassSelect").value;
+      if(!cls) { alert("Select a class first."); return; }
+      const filteredStudents = Object.values(students).filter(s => s.class === cls);
+      if(filteredStudents.length === 0) {
+        alert("No students found in this class.");
+        return;
+      }
+      let html = `<h4>Attendance for ${cls}</h4><table><thead><tr><th>Student ID</th><th>Name</th><th>Days Present</th></tr></thead><tbody>`;
+      filteredStudents.forEach(s => {
+        html += `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.attendance || 0}</td></tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("adminContent").innerHTML = html;
+    }
+
+    function adminShowFees() {
+      const cls = document.getElementById("adminClassSelect").value;
+      if(!cls) { alert("Select a class first."); return; }
+      const filteredFees = feeRecords.filter(f => f.class === cls);
+      let html = `<h4>Fees Status for ${cls}</h4><table><thead><tr><th>Student ID</th><th>Name</th><th>Amount Paid (MK)</th><th>Balance (MK)</th></tr></thead><tbody>`;
+      filteredFees.forEach(f => {
+        const balance = fullFees - (f.paid || 0);
+        html += `<tr><td>${f.id}</td><td>${f.name}</td><td>${f.paid}</td><td>${balance}</td></tr>`;
+      });
+      html += "</tbody></table>";
+      document.getElementById("adminContent").innerHTML = html;
+    }
+
+    // Populate usernames in password reset dropdown based on role
+    function populateUsernames() {
+      const role = document.getElementById("resetRole").value;
+      const usernameSelect = document.getElementById("resetUsername");
+      usernameSelect.disabled = false;
+      usernameSelect.innerHTML = "<option value='' disabled selected>Select Username</option>";
+      if(role === "admin") {
+        usernameSelect.innerHTML += `<option value="admin">admin</option>`;
+      } else if(role === "teacher") {
+        Object.entries(teachers).forEach(([username, t]) => {
+          usernameSelect.innerHTML += `<option value="${username}">${t.name} (${username})</option>`;
+        });
+      } else if(role === "student") {
+        Object.entries(students).forEach(([id, s]) => {
+          usernameSelect.innerHTML += `<option value="${id}">${s.name} (${id})</option>`;
+        });
+      } else if(role === "accounts") {
+        usernameSelect.innerHTML += `<option value="accounts">accounts</option>`;
+      }
+    }
+
+    // Reset password for selected user by admin
+    function resetUserPassword() {
+      const role = document.getElementById("resetRole").value;
+      const username = document.getElementById("resetUsername").value;
+      const newPass = document.getElementById("newPassword").value;
+      if(!role || !username || !newPass) {
+        alert("Select role, username and enter new password.");
+        return;
+      }
+      if(role === "admin" && username === "admin") {
+        // Just for demonstration:
+        alert("Admin password reset not allowed here for security.");
+      } else if(role === "teacher" && teachers[username]) {
+        teachers[username].password = newPass;
+        alert(`Password reset for teacher ${teachers[username].name}.`);
+      } else if(role === "student" && students[username]) {
+        students[username].password = newPass;
+        alert(`Password reset for student ${students[username].name}.`);
+      } else if(role === "accounts" && username === "accounts") {
+        alert("Accounts password reset not allowed here for security.");
+      } else {
+        alert("Invalid user or role.");
+      }
+      document.getElementById("newPassword").value = "";
+    }
+
+    // Change password for current logged in user
+    function changePassword(role) {
+      const oldPassInput = document.getElementById(role + "OldPass");
+      const newPassInput = document.getElementById(role + "NewPass");
+      const confirmPassInput = document.getElementById(role + "NewPassConfirm");
+
+      if(!oldPassInput.value || !newPassInput.value || !confirmPassInput.value) {
+        alert("Fill all password fields.");
+        return;
+      }
+      if(newPassInput.value !== confirmPassInput.value) {
+        alert("New passwords do not match.");
+        return;
+      }
+
+      if(role === "admin") {
+        if(currentRole !== "admin") { alert("Not authorized."); return; }
+        if(oldPassInput.value !== "admin123") {
+          alert("Old password incorrect.");
+          return;
+        }
+        // Change admin password — for demo only, no real storage
+        alert("Admin password changed (demo only).");
+        oldPassInput.value = ""; newPassInput.value = ""; confirmPassInput.value = "";
+      } else if(role === "teacher") {
+        if(currentRole !== "teacher") { alert("Not authorized."); return; }
+        if(oldPassInput.value !== teachers[currentUser].password) {
+          alert("Old password incorrect.");
+          return;
+        }
+        teachers[currentUser].password = newPassInput.value;
+        alert("Password changed.");
+        oldPassInput.value = ""; newPassInput.value = ""; confirmPassInput.value = "";
+      } else if(role === "student") {
+        if(currentRole !== "student") { alert("Not authorized."); return; }
+        if(oldPassInput.value !== students[currentUser].password) {
+          alert("Old password incorrect.");
+          return;
+        }
+        students[currentUser].password = newPassInput.value;
+        alert("Password changed.");
+        oldPassInput.value = ""; newPassInput.value = ""; confirmPassInput.value = "";
+      } else if(role === "accounts") {
+        if(currentRole !== "accounts") { alert("Not authorized."); return; }
+        alert("Password change not implemented for accounts user.");
+      }
+    }
+
+    // --- Teacher Dashboard ---
+    function loadTeacherDashboard(username) {
+      const teacher = teachers[username];
+      const classSelect = document.getElementById("classSelect");
+      const subjectSelect = document.getElementById("subjectSelect");
+      document.getElementById("teacherInfo").textContent = `Welcome, ${teacher.name}`;
+
+      // Populate classes
+      classSelect.innerHTML = "";
+      Object.keys(teacher.teaching).forEach(cls => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        classSelect.appendChild(opt);
+      });
+      if(classSelect.options.length > 0) {
+        classSelect.selectedIndex = 0;
+        onClassChange();
+      }
+    }
+
+    function onClassChange() {
+      const classSelect = document.getElementById("classSelect");
+      const subjectSelect = document.getElementById("subjectSelect");
+      const cls = classSelect.value;
+      const teacher = teachers[currentUser];
+
+      if(!cls) return;
+
+      // Populate subjects for selected class
+      subjectSelect.innerHTML = "";
+      (teacher.teaching[cls] || []).forEach(subj => {
+        const opt = document.createElement("option");
+        opt.value = subj;
+        opt.textContent = subj;
+        subjectSelect.appendChild(opt);
+      });
+
+      if(subjectSelect.options.length > 0) {
+        subjectSelect.selectedIndex = 0;
+      }
+
+      loadStudentsForGrades();
+    }
+
+    function loadStudentsForGrades() {
+      const cls = document.getElementById("classSelect").value;
+      const subj = document.getElementById("subjectSelect").value;
+      const gradeTable = document.getElementById("gradeTable");
+      const attendanceTable = document.getElementById("attendanceTable");
+
+      gradeTable.innerHTML = "";
+      attendanceTable.innerHTML = "";
+
+      if(!cls || !subj) return;
+
+      const studentsInClass = Object.values(students).filter(s => s.class === cls);
+
+      studentsInClass.forEach(s => {
+        // Grades row
+        const trGrade = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = `${s.name} (${s.id})`;
+        const tdSubj = document.createElement("td");
+        tdSubj.textContent = subj;
+        const tdGrade = document.createElement("td");
+        const inputGrade = document.createElement("input");
+        inputGrade.type = "text";
+        inputGrade.size = 4;
+        inputGrade.value = (s.grades[subj] !== undefined) ? s.grades[subj] : "";
+        inputGrade.dataset.studentId = s.id;
+        inputGrade.dataset.subject = subj;
+        tdGrade.appendChild(inputGrade);
+        trGrade.appendChild(tdName);
+        trGrade.appendChild(tdSubj);
+        trGrade.appendChild(tdGrade);
+        gradeTable.appendChild(trGrade);
+
+        // Attendance row
+        const trAttend = document.createElement("tr");
+        const tdNameAtt = document.createElement("td");
+        tdNameAtt.textContent = `${s.name} (${s.id})`;
+        const tdAttendance = document.createElement("td");
+        const inputAttendance = document.createElement("input");
+        inputAttendance.type = "number";
+        inputAttendance.min = 0;
+        inputAttendance.max = 20;
+        inputAttendance.value = s.attendance || 0;
+        inputAttendance.dataset.studentId = s.id;
+        tdAttendance.appendChild(inputAttendance);
+        trAttend.appendChild(tdNameAtt);
+        trAttend.appendChild(tdAttendance);
+        attendanceTable.appendChild(trAttend);
+      });
+    }
+
+    function saveTeacherData() {
+      const gradeInputs = document.querySelectorAll("#gradeTable input");
+      gradeInputs.forEach(inp => {
+        const sId = inp.dataset.studentId;
+        const subj = inp.dataset.subject;
+        if(!students[sId].grades) students[sId].grades = {};
+        students[sId].grades[subj] = inp.value.trim();
+      });
+
+      const attendanceInputs = document.querySelectorAll("#attendanceTable input");
+      attendanceInputs.forEach(inp => {
+        const sId = inp.dataset.studentId;
+        let val = parseInt(inp.value);
+        if(isNaN(val) || val < 0) val = 0;
+        else if(val > 20) val = 20;
+        students[sId].attendance = val;
+      });
+
+      alert("Grades and attendance saved successfully.");
+    }
+
+    // --- Student Dashboard ---
+    function loadStudentDashboard(studentId) {
+      const s = students[studentId];
+      if(!s) return;
+      document.getElementById("studentInfo").textContent = `Welcome, ${s.name} (${studentId}) - ${s.class}`;
+
+      // Show grades
+      const gradesDiv = document.getElementById("studentGrades");
+      if(!s.grades || Object.keys(s.grades).length === 0) {
+        gradesDiv.textContent = "No grades available yet.";
+      } else {
+        let html = "<table><thead><tr><th>Subject</th><th>Grade</th></tr></thead><tbody>";
+        for(const [subj, grade] of Object.entries(s.grades)) {
+          html += `<tr><td>${subj}</td><td>${grade}</td></tr>`;
+        }
+        html += "</tbody></table>";
+        gradesDiv.innerHTML = html;
+      }
+
+      // Show attendance
+      const attendanceDiv = document.getElementById("studentAttendance");
+      attendanceDiv.textContent = `Days Present: ${s.attendance || 0} / 20`;
+
+      // Show fees status
+      const feesDiv = document.getElementById("studentFees");
+      const feeRecord = feeRecords.find(f => f.id === studentId);
+      if(!feeRecord) {
+        feesDiv.textContent = "No fee record found.";
+      } else {
+        const balance = fullFees - (feeRecord.paid || 0);
+        feesDiv.innerHTML = `<p>Full Fees: MK ${fullFees}</p>
+          <p>Amount Paid: MK ${feeRecord.paid}</p>
+          <p>Balance: MK ${balance}</p>`;
+      }
+    }
+
+    // --- Fees Management ---
+    function loadFeesData() {
+      const feesTable = document.getElementById("feesTable");
+      feesTable.innerHTML = "";
+      feeRecords.forEach(f => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${f.name} (${f.id})</td>
+          <td>${f.class}</td>
+          <td><input type="number" min="0" max="${fullFees}" value="${f.paid}" data-studentid="${f.id}" class="feesInput" /></td>
+          <td>${fullFees - f.paid}</td>
+        `;
+        feesTable.appendChild(tr);
+      });
+
+      // Add event listeners to update balance live
+      document.querySelectorAll(".feesInput").forEach(input => {
+        input.addEventListener("input", e => {
+          let val = parseInt(e.target.value);
+          if(isNaN(val) || val < 0) val = 0;
+          else if(val > fullFees) val = fullFees;
+          e.target.value = val;
+
+          const tr = e.target.closest("tr");
+          const balanceCell = tr.children[3];
+          balanceCell.textContent = fullFees - val;
+        });
+      });
+
+      // Set full fees input default
+      document.getElementById("setFullFees").value = fullFees;
+    }
+
+    function setFees() {
+      let val = parseInt(document.getElementById("setFullFees").value);
+      if(isNaN(val) || val < 0) {
+        alert("Enter a valid fees amount.");
+        return;
+      }
+      fullFees = val;
+      alert(`Full fees amount updated to MK ${fullFees}.`);
+      loadFeesData();
+    }
+
+    function saveFees() {
+      document.querySelectorAll(".feesInput").forEach(input => {
+        const studentId = input.dataset.studentid;
+        const val = parseInt(input.value);
+        const record = feeRecords.find(f => f.id === studentId);
+        if(record) {
+          record.paid = val;
+        }
+      });
+      alert("Fees records saved.");
+    }
+
+    // --- Teacher Profile ---
+    function loadTeacherProfile(username) {
+      const teacher = teachers[username];
+      document.getElementById("profileName").textContent = `Name: ${teacher.name}`;
+      const classesUl = document.getElementById("profileClasses");
+      const subjectsUl = document.getElementById("profileSubjects");
+      classesUl.innerHTML = "";
+      subjectsUl.innerHTML = "";
+      Object.entries(teacher.teaching).forEach(([cls, subjects]) => {
+        const liClass = document.createElement("li");
+        liClass.textContent = cls;
+        classesUl.appendChild(liClass);
+        subjects.forEach(subj => {
+          const liSubj = document.createElement("li");
+          liSubj.textContent = `${subj} (${cls})`;
+          subjectsUl.appendChild(liSubj);
+        });
+      });
+    }
+
+    // --- School Report PDF Generation ---
+    function generateClassReports() {
+      const cls = document.getElementById("adminClassSelect").value;
+      if(!cls) { alert("Select class first."); return; }
+      const filteredStudents = Object.values(students).filter(s => s.class === cls);
+      if(filteredStudents.length === 0) {
+        alert("No students in this class.");
+        return;
+      }
+
+      const doc = new jsPDF();
+      const margin = 15;
+      const lineHeight = 8;
+      const pageHeight = doc.internal.pageSize.height;
+      let y = margin;
+
+      filteredStudents.forEach((s, index) => {
+        if(index !== 0) doc.addPage();
+        y = margin;
+
+        doc.setFontSize(14);
+        doc.text("Dzumila Secondary School", 105, y, null, null, "center");
+        y += lineHeight;
+        doc.setFontSize(11);
+        doc.text(`Class: ${cls}`, margin, y);
+        doc.text(`Term: 1`, 150, y);  // Term hardcoded for demo
+        y += lineHeight;
+        doc.text(`Student Name: ${s.name}`, margin, y);
+        y += lineHeight;
+        doc.text(`Student ID: ${s.id}`, margin, y);
+        y += lineHeight;
+        doc.text("Grades:", margin, y);
+        y += lineHeight;
+
+        doc.setFontSize(10);
+        const grades = s.grades || {};
+        if(Object.keys(grades).length === 0) {
+          doc.text("No grades available.", margin + 10, y);
+          y += lineHeight;
+        } else {
+          for(const [subj, grade] of Object.entries(grades)) {
+            doc.text(`${subj}: ${grade}`, margin + 10, y);
+            y += lineHeight;
+          }
+        }
+
+        y += lineHeight;
+        doc.setFontSize(11);
+        doc.text(`Attendance: ${s.attendance || 0} days present out of 20`, margin, y);
+        y += lineHeight;
+
+        const feeRecord = feeRecords.find(f => f.id === s.id);
+        const paid = feeRecord ? feeRecord.paid : 0;
+        const balance = fullFees - paid;
+        doc.text(`Fees Paid: MK ${paid}`, margin, y);
+        y += lineHeight;
+        doc.text(`Fees Balance: MK ${balance}`, margin, y);
+        y += lineHeight * 2;
+
+        doc.text("Teacher: ___________________", margin, y);
+        y += lineHeight * 2;
+        doc.text("Headteacher: ___________________", margin, y);
+      });
+
+      doc.save(`Dzumila_${cls}_Reports.pdf`);
+    }
+
+    // --- Initialize ---
+    window.onload = () => {
+      updateNavLinks();
+      showSection("home");
+    };
+  </script>
+</body>
+</html>
